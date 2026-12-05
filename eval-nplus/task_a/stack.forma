@@ -1,0 +1,35 @@
+units("mm")
+W = 36.0
+H = 40.0
+T = 1.6
+WALL = 2.0
+FLOOR = 2.0
+LID = 2.0
+GAP = 0.5
+STANDOFF = 4.0
+SPACER = 10.0
+TOPCLEAR = 8.0
+zb1 = FLOOR + STANDOFF
+zt1 = zb1 + T
+zb2 = zt1 + SPACER
+zt2 = zb2 + T
+ceil = zt2 + TOPCLEAR
+x0 = -GAP - WALL
+x1 = W + GAP + WALL
+y0 = -(H + GAP + WALL)
+y1 = GAP + WALL
+def bx(ax, ay, az, bx_, by, bz) = box(bx_ - ax, by - ay, bz - az, at=((ax + bx_) / 2, (ay + by) / 2, (az + bz) / 2))
+holes = [(3.5, -3.5, 0), (32.5, -3.5, 0), (3.5, -36.5, 0), (32.5, -36.5, 0)]
+_posts = [(3.5, -3.5, FLOOR + STANDOFF / 2), (32.5, -3.5, FLOOR + STANDOFF / 2), (3.5, -36.5, FLOOR + STANDOFF / 2), (32.5, -36.5, FLOOR + STANDOFF / 2)]
+_sp = [(3.5, -3.5, zt1 + SPACER / 2), (32.5, -3.5, zt1 + SPACER / 2), (3.5, -36.5, zt1 + SPACER / 2), (32.5, -36.5, zt1 + SPACER / 2)]
+base = bx(x0, y0, 0, x1, y1, ceil)
+  | cut(bx(-GAP, -(H + GAP), FLOOR, W + GAP, GAP, ceil + 1))
+  | add(cyl(2.5, STANDOFF, segs=64), at=_posts)
+  | cut(cyl(1.25, 20, segs=64), at=_posts)
+  | cut(bx(18 - 4.8, -(H + GAP + WALL + 1), zt1, 18 + 4.8, -(H - 1), zt1 + 3.6))
+pcb1 = bx(0, -H, zb1, W, 0, zt1) | cut(cyl(1.6, 10, segs=64, z0=zb1 - 2), at=holes)
+spacers = cyl(2.5, SPACER, segs=64, at=_sp) | cut(cyl(1.25, 20, segs=64), at=_sp)
+pcb2 = bx(0, -H, zb2, W, 0, zt2) | cut(cyl(1.6, 10, segs=64, z0=zb2 - 2), at=holes)
+lid = bx(x0, y0, ceil, x1, y1, ceil + LID)
+clearance(pcb1, base)
+clearance(pcb2, lid)
